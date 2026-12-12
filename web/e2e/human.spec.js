@@ -50,6 +50,17 @@ test('a new student signs up and uses the whole app', async ({ page, isMobile, e
   await page.locator('form button[type="submit"]').click()
   await expect(page.getByText('Operating Systems').first()).toBeVisible()
 
+  await goTo(page, isMobile, 'More')
+  await page.locator('#module').selectOption({ label: 'CS301 · Operating Systems' })
+  await page.locator('#status').selectOption('Late')
+  await page.locator('.attendance-form button[type="submit"]').click()
+  await expect(page.locator('.record-list li', { hasText: 'CS301' })).toContainText('Late')
+  await page.locator('#module').selectOption({ label: 'CS301 · Operating Systems' })
+  await page.locator('#status').selectOption('Present')
+  await page.locator('.attendance-form button[type="submit"]').click()
+  await expect(page.locator('.record-list li')).toHaveCount(1)
+  await expect(page.getByText('100% attended')).toBeVisible()
+
   for (const label of ['Focus','More', 'Dashboard']) {
     await goTo(page, isMobile, label)
     await expect(page.getByRole('heading').first()).toBeVisible()
@@ -57,6 +68,8 @@ test('a new student signs up and uses the whole app', async ({ page, isMobile, e
   }
 
   await page.reload()
+  await goTo(page, isMobile, 'More')
+  await expect(page.locator('.record-list li', { hasText: 'CS301' })).toContainText('Present')
   await goTo(page, isMobile, 'Tasks')
   await expect(page.locator('.task-card', { hasText: 'Write OS report' })).toHaveClass(/task-done/)
 

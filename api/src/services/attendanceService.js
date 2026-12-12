@@ -25,6 +25,11 @@ const record = async (userId, { moduleId, date, status }) => {
   return rows[0];
 };
 
+const remove = async (id, userId) => {
+  const { rowCount } = await query('DELETE FROM attendance WHERE id = $1 AND user_id = $2', [id, userId]);
+  if (!rowCount) throw new AppError('Attendance record not found', 404);
+};
+
 const stats = async (userId) => {
   const records = await list(userId);
   const total = records.length;
@@ -50,4 +55,4 @@ const stats = async (userId) => {
   return { total, byStatus, byModule };
 };
 
-module.exports = { list, record, stats };
+module.exports = { list, record, remove, stats };

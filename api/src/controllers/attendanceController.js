@@ -11,9 +11,14 @@ const record = asyncHandler(async (req, res) => {
   res.status(201).json({ success: true, data });
 });
 
+const remove = asyncHandler(async (req, res) => {
+  await attendanceService.remove(req.params.id, req.user.id);
+  res.status(204).send();
+});
+
 const stats = asyncHandler(async (req, res) => {
   const data = await attendanceService.stats(req.user.id);
   res.json({ success: true, data });
 });
 
-module.exports = { list, record, stats };
+module.exports = { list, record, remove, stats };

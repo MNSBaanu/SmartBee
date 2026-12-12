@@ -3,7 +3,7 @@ import { test as base, expect } from '@playwright/test'
 const USER = { id: 1, name: 'Test Student', email: 'student@test.dev' }
 
 export async function mockApi(page, { loggedIn = false } = {}) {
-  const store = { modules: [], tasks: [], schedule: [] }
+  const store = { modules: [], tasks: [], schedule: [], attendance: [] }
   let nextId = 1
 
   await page.route('http://mock-api.test/api/**', async route => {
@@ -26,6 +26,14 @@ export async function mockApi(page, { loggedIn = false } = {}) {
     const list = store[resource]
     if (!list) return fail('Not found', 404)
     if (method === 'GET') return ok(list)
+    if (method === 'POST' && resource === 'attendance') {
+      // Like the real API: one record per module and date, updated in place
+      const existing = list.find(item => item.moduleId === body.moduleId && item.date === body.date)
+      if (existing) return ok(Object.assign(existing, body), 201)
+      const item = { id: nextId++, ...body }
+      list.push(item)
+      return ok(item, 201)
+    }
     if (method === 'POST') {
       const item = { id: nextId++, completed: false, ...body }
       list.push(item)
