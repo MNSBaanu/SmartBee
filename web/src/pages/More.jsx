@@ -1,62 +1,98 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { api } from '../api'
 import '../App.css'
 
-const STATUSES = ['Present', 'Absent', 'Late']
+// The API stores statuses in lowercase; the UI shows them capitalised.
+const STATUSES = [
+  { value: 'present', label: 'Present', icon: 'check_circle' },
+  { value: 'absent', label: 'Absent', icon: 'cancel' },
+  { value: 'late', label: 'Late', icon: 'schedule' }
+]
 
-const STATUS_ICONS = {
-  Present: 'check_circle',
-  Absent: 'cancel',
-  Late: 'schedule'
+const statusInfo = (value) =>
+  STATUSES.find(status => status.value === value) ||
+  { value, label: value.charAt(0).toUpperCase() + value.slice(1), icon: 'help' }
+
+const todayString = () => {
+  const now = new Date()
+  return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10)
 }
-
-const todayString = () => new Date().toISOString().slice(0, 10)
 
 function More() {
   const [records, setRecords] = useState([])
+  const [modules, setModules] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
   const [formData, setFormData] = useState({
-    module: '',
+    moduleId: '',
     date: todayString(),
-    status: 'Present'
+    status: 'present'
   })
 
-  const handleSubmit = (e) => {
+  useEffect(() => {
+    Promise.all([api.get('/modules'), api.get('/attendance')])
+      .then(([moduleList, attendance]) => {
+        setModules(moduleList)
+        setRecords(attendance)
+      })
+      .catch(err => setError(err.message))
+      .finally(() => setLoading(false))
+  }, [])
+
+  const moduleCode = (moduleId) =>
+    modules.find(module => module.id === moduleId)?.code || 'Unknown module'
+
+  const handleSubmit = async (e) => {
     e.preventDefault()
-
-    const existing = records.find(
-      record => record.module === formData.module && record.date === formData.date
-    )
-
-    if (existing) {
-      setRecords(records.map(record =>
-        record.id === existing.id ? { ...record, status: formData.status } : record
-      ))
-    } else {
-      setRecords([...records, { ...formData, id: Date.now() }])
+    setError('')
+    setSaving(true)
+    try {
+      // The API updates the existing record when the module and date already have one.
+      const saved = await api.post('/attendance', { ...formData, moduleId: Number(formData.moduleId) })
+      setRecords(current =>
+        current.some(record => record.id === saved.id)
+          ? current.map(record => (record.id === saved.id ? saved : record))
+          : [...current, saved]
+      )
+      setFormData({ ...formData, moduleId: '' })
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setSaving(false)
     }
-
-    setFormData({ ...formData, module: '' })
   }
 
-  const handleDelete = (id) => {
-    setRecords(records.filter(record => record.id !== id))
+  const handleDelete = async (id) => {
+    if (!confirm('Are you sure you want to delete this attendance record?')) return
+    setError('')
+    try {
+      await api.del(`/attendance/${id}`)
+      setRecords(current => current.filter(record => record.id !== id))
+    } catch (err) {
+      setError(err.message)
+    }
   }
 
   const total = records.length
-  const presentCount = records.filter(record => record.status === 'Present').length
+  const presentCount = records.filter(record => record.status === 'present').length
   const overallRate = total ? Math.round((presentCount / total) * 100) : 0
 
-  const byModule = [...new Set(records.map(record => record.module))].map(module => {
-    const moduleRecords = records.filter(record => record.module === module)
-    const present = moduleRecords.filter(record => record.status === 'Present').length
+  const byModule = [...new Set(records.map(record => record.moduleId))].map(moduleId => {
+    const moduleRecords = records.filter(record => record.moduleId === moduleId)
+    const present = moduleRecords.filter(record => record.status === 'present').length
     return {
-      module,
+      moduleId,
+      module: moduleCode(moduleId),
       total: moduleRecords.length,
       present,
       rate: Math.round((present / moduleRecords.length) * 100)
     }
   })
 
-  const sortedRecords = [...records].sort((a, b) => b.date.localeCompare(a.date))
+  const sortedRecords = [...records].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id)
+  const hasModules = modules.length > 0
 
   return (
     <div className="page">
@@ -78,18 +114,38 @@ function More() {
           </div>
         </div>
 
+        {error && <p className="auth-error" role="alert">{error}</p>}
+
+        {!loading && !hasModules && !error && (
+          <div className="empty-state card">
+            <div className="empty-icon">
+              <span className="material-symbols-outlined">menu_book</span>
+            </div>
+            <h3>Add a module first</h3>
+            <p className="muted">Attendance is tracked per module.</p>
+            <Link to="/modules" className="btn btn-primary">
+              <span className="material-symbols-outlined">add</span>
+              Go to Modules
+            </Link>
+          </div>
+        )}
+
+        {hasModules && (
         <form className="page-form card attendance-form" onSubmit={handleSubmit}>
           <div className="form-grid">
             <div className="form-field">
               <label htmlFor="module">Module</label>
-              <input
+              <select
                 id="module"
-                type="text"
-                placeholder="e.g., CS301"
-                value={formData.module}
-                onChange={(e) => setFormData({ ...formData, module: e.target.value })}
+                value={formData.moduleId}
+                onChange={(e) => setFormData({ ...formData, moduleId: e.target.value })}
                 required
-              />
+              >
+                <option value="" disabled>Choose a module</option>
+                {modules.map(module => (
+                  <option key={module.id} value={module.id}>{module.code} · {module.name}</option>
+                ))}
+              </select>
             </div>
             <div className="form-field">
               <label htmlFor="date">Date</label>
@@ -108,17 +164,18 @@ function More() {
                 value={formData.status}
                 onChange={(e) => setFormData({ ...formData, status: e.target.value })}
               >
-                {STATUSES.map(status => <option key={status} value={status}>{status}</option>)}
+                {STATUSES.map(status => <option key={status.value} value={status.value}>{status.label}</option>)}
               </select>
             </div>
             <div className="form-field form-field-submit">
-              <button type="submit" className="btn btn-primary">
+              <button type="submit" className="btn btn-primary" disabled={saving}>
                 <span className="material-symbols-outlined">add_task</span>
-                Record
+                {saving ? 'Saving…' : 'Record'}
               </button>
             </div>
           </div>
         </form>
+        )}
 
         {total > 0 ? (
           <>
@@ -147,7 +204,7 @@ function More() {
 
             <div className="card-grid">
               {byModule.map((stat, index) => (
-                <article key={stat.module} className={`card entity-card accent-${index % 4}`}>
+                <article key={stat.moduleId} className={`card entity-card accent-${index % 4}`}>
                   <div className="entity-head">
                     <div className="entity-badge">{stat.module.slice(0, 2).toUpperCase()}</div>
                     <div className="entity-title">
@@ -184,17 +241,17 @@ function More() {
               <ul>
                 {sortedRecords.map(record => (
                   <li key={record.id}>
-                    <span className={`status-icon status-${record.status.toLowerCase()}`}>
+                    <span className={`status-icon status-${record.status}`}>
                       <span className="material-symbols-outlined icon-fill">
-                        {STATUS_ICONS[record.status]}
+                        {statusInfo(record.status).icon}
                       </span>
                     </span>
                     <div className="record-body">
-                      <p className="record-module">{record.module}</p>
+                      <p className="record-module">{moduleCode(record.moduleId)}</p>
                       <p className="muted small">{record.date}</p>
                     </div>
-                    <span className={`pill pill-${record.status.toLowerCase()}`}>
-                      {record.status}
+                    <span className={`pill pill-${record.status}`}>
+                      {statusInfo(record.status).label}
                     </span>
                     <button
                       type="button"
@@ -209,7 +266,7 @@ function More() {
               </ul>
             </div>
           </>
-        ) : (
+        ) : hasModules && (
           <div className="empty-state card">
             <div className="empty-icon">
               <span className="material-symbols-outlined">fact_check</span>
