@@ -10,7 +10,7 @@
 ![Expo](https://img.shields.io/badge/Expo-54-000020)
 ![Postgres](https://img.shields.io/badge/Postgres-Neon-336791)
 
-[Live demo](#) · [Download the app](#) · [API docs](#) · [Report a bug](../../issues)
+[Report a bug](../../issues/new?template=bug_report.md) · [Request a feature](../../issues/new?template=feature_request.md) · [Contributing](CONTRIBUTING.md)
 
 </div>
 
@@ -26,7 +26,7 @@ Student life is scattered across timetables, chat groups, notes and spreadsheets
 - **Tasks** — deadlines and to-dos linked to your modules
 - **Schedule** — weekly timetable and daily view
 - **Attendance** — monitor attendance per module
-- **Bee AI** — chat assistant that helps break down tasks and plan your day
+- **Bee AI** *(in progress)* — chat assistant to break down tasks and plan your day. The chat endpoint currently returns canned replies; connecting a real model is an open task
 - **Web + mobile** — React web app and an Expo app
 
 ## Tech Stack
@@ -82,14 +82,13 @@ SmartBee/
 
 ## Contributing
 
-Contributions are welcome — bug fixes, docs, features or feedback.
+Contributions are welcome: bug fixes, docs, features or feedback. Read [CONTRIBUTING.md](CONTRIBUTING.md) for setup, branch names and the PR checklist. Not sure where to start? Look for issues labelled `good first issue`.
 
-1. Fork the repo and branch from `main`
-2. Follow the code style of the module you're changing
-3. Add or update tests where applicable (especially in `api`)
-4. Keep pull requests focused and explain what changed and why
+Everyone taking part is expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
-Not sure where to start? Check the [issues](../../issues) or open one with your idea.
+## Security
+
+Please don't report vulnerabilities in public issues. See [SECURITY.md](SECURITY.md) for how to report one privately.
 
 ## Author
 
