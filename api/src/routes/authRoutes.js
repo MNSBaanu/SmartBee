@@ -2,6 +2,7 @@ const { Router } = require('express');
 const authController = require('../controllers/authController');
 const { authenticate } = require('../middleware/auth');
 const validate = require('../middleware/validate');
+const { authLimiter } = require('../middleware/rateLimit');
 const { registerSchema, loginSchema } = require('../validators/schemas');
 
 const router = Router();
@@ -28,7 +29,7 @@ const router = Router();
  *       201:
  *         description: User registered
  */
-router.post('/register', validate(registerSchema), authController.register);
+router.post('/register', authLimiter, validate(registerSchema), authController.register);
 
 /**
  * @openapi
@@ -38,7 +39,7 @@ router.post('/register', validate(registerSchema), authController.register);
  *     summary: Login
  *     security: []
  */
-router.post('/login', validate(loginSchema), authController.login);
+router.post('/login', authLimiter, validate(loginSchema), authController.login);
 
 /**
  * @openapi
