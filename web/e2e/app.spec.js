@@ -43,6 +43,27 @@ test('logout returns to landing', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toContainText('classes, tasks and attendance')
 })
 
+test('an API outage does not log the user out', async ({ page }) => {
+  let down = true
+  await page.route('http://mock-api.test/api/auth/me', route =>
+    down ? route.fulfill({ status: 503, contentType: 'application/json', body: '{}' }) : route.fallback()
+  )
+  await page.goto('/tasks')
+  await expect(page.getByRole('heading', { name: 'Can’t reach SmartBee' })).toBeVisible()
+  down = false
+  await page.getByRole('button', { name: 'Try again' }).click()
+  await expect(page).toHaveURL(/\/tasks$/)
+  await expect(page.getByRole('heading', { name: 'Tasks', exact: true })).toBeVisible()
+})
+
+test('a rejected token ends the session', async ({ page }) => {
+  await page.route('http://mock-api.test/api/auth/me', route =>
+    route.fulfill({ status: 401, contentType: 'application/json', body: '{}' })
+  )
+  await page.goto('/tasks')
+  await expect(page).toHaveURL(/\/login$/)
+})
+
 test('unknown route while logged in', async ({ page }) => {
   await page.goto('/nope')
   await expect(page).toHaveURL(/\/$/)

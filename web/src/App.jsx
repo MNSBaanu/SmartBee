@@ -173,9 +173,25 @@ function Shell() {
   )
 }
 
+function Unreachable() {
+  const { retry, logout } = useAuth()
+  return (
+    <div className="auth-page">
+      <div className="card auth-card" role="alert">
+        <img src="/SmartBee.png" alt="" className="brand-logo" />
+        <h2>Can’t reach SmartBee</h2>
+        <p className="auth-sub">You’re still logged in. Try again in a moment.</p>
+        <button type="button" className="btn btn-primary btn-block" onClick={retry}>Try again</button>
+        <button type="button" className="btn btn-ghost btn-block" onClick={logout}>Log out</button>
+      </div>
+    </div>
+  )
+}
+
 function Gate() {
-  const { user, loading } = useAuth()
+  const { user, loading, unreachable } = useAuth()
   if (loading) return null
+  if (unreachable) return <Unreachable />
   return (
     <BrowserRouter>
       {user ? (

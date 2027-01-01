@@ -49,7 +49,14 @@ export async function mockApi(page, { loggedIn = false } = {}) {
     return ok(list[index])
   })
 
-  if (loggedIn) await page.addInitScript(() => localStorage.setItem('smartbee_token', 'test-token'))
+  if (loggedIn) {
+    // Seed once per tab, so a token the app clears stays cleared after a reload
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem('seeded')) return
+      sessionStorage.setItem('seeded', '1')
+      localStorage.setItem('smartbee_token', 'test-token')
+    })
+  }
   return store
 }
 
