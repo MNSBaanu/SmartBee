@@ -10,19 +10,25 @@ const createToken = (userId) =>
   jwt.sign({ sub: userId }, config.jwt.secret, { expiresIn: config.jwt.expiresIn });
 
 const register = async ({ email, password, name }) => {
+  // New emails are stored in lowercase. Older accounts may have mixed case, so
+  // compare case-insensitively before inserting.
   const passwordHash = await bcrypt.hash(password, 10);
   const { rows } = await query(
-    `INSERT INTO users (email, name, password_hash) VALUES ($1, $2, $3)
+    `INSERT INTO users (email, name, password_hash)
+     SELECT $1::text, $2::text, $3::text
+     WHERE NOT EXISTS (SELECT 1 FROM users WHERE lower(email) = $1::text)
      ON CONFLICT (email) DO NOTHING RETURNING ${USER_COLS}`,
-    [email, name, passwordHash]
+    [email.toLowerCase(), name, passwordHash]
   );
   if (!rows[0]) throw new AppError('Email already registered', 409);
   return { user: rows[0], token: createToken(rows[0].id) };
 };
 
 const login = async ({ email, password }) => {
+  // Prefer an exact match, in case older accounts differ only by case.
   const { rows } = await query(
-    `SELECT ${USER_COLS}, password_hash AS "passwordHash" FROM users WHERE email = $1`,
+    `SELECT ${USER_COLS}, password_hash AS "passwordHash" FROM users
+     WHERE lower(email) = lower($1) ORDER BY (email = $1) DESC, id LIMIT 1`,
     [email]
   );
   const user = rows[0];
