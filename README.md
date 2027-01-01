@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🐝 SmartBee
+#  SmartBee
 
 **One app for your classes, tasks, schedule and attendance — with an AI study buddy.**
 
