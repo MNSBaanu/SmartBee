@@ -82,6 +82,8 @@ Then:
 
 CI runs on every pull request and must pass before merging.
 
+After your first pull request is merged, your name is added to [CONTRIBUTORS.md](CONTRIBUTORS.md).
+
 ## Code of Conduct
 
 By taking part you agree to follow our [Code of Conduct](CODE_OF_CONDUCT.md).

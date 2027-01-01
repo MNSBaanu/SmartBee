@@ -84,6 +84,8 @@ SmartBee/
 
 Contributions are welcome: bug fixes, docs, features or feedback. Read [CONTRIBUTING.md](CONTRIBUTING.md) for setup, branch names and the PR checklist. Not sure where to start? Look for issues labelled `good first issue`.
 
+See the [contributors list](CONTRIBUTORS.md) for everyone who has helped build SmartBee.
+
 Everyone taking part is expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Security
