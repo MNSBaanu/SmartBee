@@ -7,6 +7,8 @@ import {
   TouchableOpacity,
   Modal,
   Alert,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -28,6 +30,13 @@ export default function TasksScreen() {
 
   const [modalVisible, setModalVisible] = useState(false);
   const [filter, setFilter] = useState<'All' | 'Pending' | 'Completed'>('All');
+  const [formData, setFormData] = useState({
+    title: '',
+    description: '',
+    dueDate: '',
+    priority: 'Medium' as Task['priority'],
+    category: '',
+  });
 
   const toggleTask = (id: number) => {
     setTasks(tasks.map(task => 
@@ -44,6 +53,42 @@ export default function TasksScreen() {
         onPress: () => setTasks(tasks.filter(task => task.id !== id)),
       },
     ]);
+  };
+
+  const resetForm = () => {
+    setFormData({ title: '', description: '', dueDate: '', priority: 'Medium', category: '' });
+  };
+
+  const handleCancel = () => {
+    resetForm();
+    setModalVisible(false);
+  };
+
+  const handleAddTask = () => {
+    if (!formData.title.trim()) {
+      Alert.alert('Error', 'Please enter a title');
+      return;
+    }
+    if (!formData.dueDate.trim()) {
+      Alert.alert('Error', 'Please enter a due date');
+      return;
+    }
+
+    setTasks([
+      ...tasks,
+      {
+        id: Date.now(),
+        title: formData.title.trim(),
+        description: formData.description.trim(),
+        dueDate: formData.dueDate.trim(),
+        priority: formData.priority,
+        category: formData.category.trim(),
+        completed: false,
+      },
+    ]);
+
+    resetForm();
+    setModalVisible(false);
   };
 
   const filteredTasks = tasks.filter(task => {
@@ -178,6 +223,123 @@ export default function TasksScreen() {
 
         <View style={{ height: 20 }} />
       </ScrollView>
+
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={modalVisible}
+        onRequestClose={handleCancel}>
+        <KeyboardAvoidingView
+          style={styles.modalOverlay}
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+          <ThemedView style={styles.modalContent}>
+            <ThemedText type="subtitle" style={styles.modalTitle}>
+              Add New Task
+            </ThemedText>
+
+            <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+              <View style={styles.formField}>
+                <ThemedText style={styles.label}>Title</ThemedText>
+                <TextInput
+                  style={[
+                    styles.input,
+                    { color: Colors.light.text, borderColor: Colors.light.text + '30' },
+                  ]}
+                  placeholder="e.g., Submit assignment"
+                  placeholderTextColor={Colors.light.text + '60'}
+                  value={formData.title}
+                  onChangeText={(text) => setFormData({ ...formData, title: text })}
+                />
+              </View>
+
+              <View style={styles.formField}>
+                <ThemedText style={styles.label}>Description</ThemedText>
+                <TextInput
+                  style={[
+                    styles.input,
+                    styles.inputMultiline,
+                    { color: Colors.light.text, borderColor: Colors.light.text + '30' },
+                  ]}
+                  placeholder="e.g., Finish the assignment and submit it on the portal"
+                  placeholderTextColor={Colors.light.text + '60'}
+                  value={formData.description}
+                  onChangeText={(text) => setFormData({ ...formData, description: text })}
+                  multiline
+                />
+              </View>
+
+              <View style={styles.formField}>
+                <ThemedText style={styles.label}>Due Date</ThemedText>
+                <TextInput
+                  style={[
+                    styles.input,
+                    { color: Colors.light.text, borderColor: Colors.light.text + '30' },
+                  ]}
+                  placeholder="e.g., 2026-03-15"
+                  placeholderTextColor={Colors.light.text + '60'}
+                  value={formData.dueDate}
+                  onChangeText={(text) => setFormData({ ...formData, dueDate: text })}
+                />
+              </View>
+
+              <View style={styles.formField}>
+                <ThemedText style={styles.label}>Priority</ThemedText>
+                <View style={styles.priorityRow}>
+                  {(['High', 'Medium', 'Low'] as const).map((level) => (
+                    <TouchableOpacity
+                      key={level}
+                      style={[
+                        styles.priorityChip,
+                        { borderColor: getPriorityColor(level) },
+                        formData.priority === level && { backgroundColor: getPriorityColor(level) },
+                      ]}
+                      onPress={() => setFormData({ ...formData, priority: level })}>
+                      <ThemedText
+                        style={[
+                          styles.priorityChipText,
+                          formData.priority === level && styles.priorityChipTextActive,
+                        ]}>
+                        {level}
+                      </ThemedText>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </View>
+
+              <View style={styles.formField}>
+                <ThemedText style={styles.label}>Category</ThemedText>
+                <TextInput
+                  style={[
+                    styles.input,
+                    { color: Colors.light.text, borderColor: Colors.light.text + '30' },
+                  ]}
+                  placeholder="e.g., Assignment"
+                  placeholderTextColor={Colors.light.text + '60'}
+                  value={formData.category}
+                  onChangeText={(text) => setFormData({ ...formData, category: text })}
+                />
+              </View>
+            </ScrollView>
+
+            <View style={styles.modalActions}>
+              <TouchableOpacity
+                style={[styles.button, styles.cancelButton]}
+                onPress={handleCancel}>
+                <ThemedText style={styles.buttonText}>Cancel</ThemedText>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[
+                  styles.button,
+                  styles.submitButton,
+                  { backgroundColor: Colors.light.tint },
+                ]}
+                onPress={handleAddTask}>
+                <ThemedText style={styles.submitButtonText}>Add</ThemedText>
+              </TouchableOpacity>
+            </View>
+          </ThemedView>
+        </KeyboardAvoidingView>
+      </Modal>
     </ThemedView>
   );
 }
@@ -319,5 +481,82 @@ const styles = StyleSheet.create({
     opacity: 0.6,
     textAlign: 'center',
     lineHeight: 20,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'flex-end',
+  },
+  modalContent: {
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    padding: 24,
+    maxHeight: '90%',
+  },
+  modalTitle: {
+    marginBottom: 20,
+    fontSize: 20,
+  },
+  formField: {
+    marginBottom: 16,
+  },
+  label: {
+    fontSize: 14,
+    fontWeight: '600',
+    marginBottom: 8,
+  },
+  input: {
+    borderWidth: 1,
+    borderRadius: 12,
+    padding: 12,
+    fontSize: 16,
+  },
+  inputMultiline: {
+    minHeight: 80,
+    textAlignVertical: 'top',
+  },
+  priorityRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  priorityChip: {
+    flex: 1,
+    paddingVertical: 10,
+    borderRadius: 12,
+    borderWidth: 2,
+    alignItems: 'center',
+  },
+  priorityChipText: {
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  priorityChipTextActive: {
+    color: '#fff',
+  },
+  modalActions: {
+    flexDirection: 'row',
+    gap: 12,
+    marginTop: 16,
+  },
+  button: {
+    flex: 1,
+    padding: 16,
+    borderRadius: 12,
+    alignItems: 'center',
+  },
+  cancelButton: {
+    backgroundColor: '#f0f0f0',
+  },
+  submitButton: {
+    backgroundColor: '#007AFF',
+  },
+  buttonText: {
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  submitButtonText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#fff',
   },
 });
