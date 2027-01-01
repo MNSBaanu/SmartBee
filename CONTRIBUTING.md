@@ -5,7 +5,7 @@ Thanks for helping out! This guide covers how to get the project running and wha
 ## Ways to help
 
 - Report bugs or suggest features with the [issue templates](../../issues/new/choose)
-- Pick up an issue labelled `good first issue` or `help wanted`
+- Pick up an issue labelled `good first issue` or `help wanted`. Comment on it first, so nobody else starts the same work
 - Improve docs, tests or accessibility
 
 If you plan a larger change, open an issue first so we can agree on the approach before you write the code.
