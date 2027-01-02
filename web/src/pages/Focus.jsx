@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import '../App.css'
 
 const SESSION_TYPES = [
@@ -50,6 +50,7 @@ function Focus() {
   const [phase, setPhase] = useState('work')
   const [secondsLeft, setSecondsLeft] = useState(SESSION_TYPES[0].work * 60)
   const [running, setRunning] = useState(false)
+  const endAtRef = useRef(null)
   const [round, setRound] = useState(1)
   const [subject, setSubject] = useState('')
   const [log, setLog] = useState([])
@@ -66,10 +67,19 @@ function Focus() {
 
   useEffect(() => {
     if (!running) return undefined
-    const id = setInterval(() => {
-      setSecondsLeft(value => (value > 0 ? value - 1 : 0))
-    }, 1000)
-    return () => clearInterval(id)
+    const tick = () => {
+      if (endAtRef.current == null) return
+      setSecondsLeft(Math.max(0, Math.ceil((endAtRef.current - Date.now()) / 1000)))
+    }
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') tick()
+    }
+    const id = setInterval(tick, 1000)
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    return () => {
+      clearInterval(id)
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+    }
   }, [running])
 
   useEffect(() => {
@@ -78,6 +88,7 @@ function Focus() {
   }, [secondsLeft, running])
 
   const resetTo = (nextType) => {
+    endAtRef.current = null
     setRunning(false)
     setPhase('work')
     setRound(1)
@@ -104,14 +115,26 @@ function Focus() {
         return
       }
 
+      endAtRef.current = running ? Date.now() + type.rest * 60 * 1000 : null
       setPhase('rest')
       setSecondsLeft(type.rest * 60)
       return
     }
 
+    endAtRef.current = running ? Date.now() + type.work * 60 * 1000 : null
     setPhase('work')
     setRound(value => value + 1)
     setSecondsLeft(type.work * 60)
+  }
+
+  const toggleRunning = () => {
+    if (running) {
+      endAtRef.current = null
+      setRunning(false)
+    } else {
+      endAtRef.current = Date.now() + secondsLeft * 1000
+      setRunning(true)
+    }
   }
 
   const selectType = (nextId) => {
@@ -191,7 +214,7 @@ function Focus() {
             <button
               type="button"
               className="btn btn-primary"
-              onClick={() => setRunning(value => !value)}
+              onClick={toggleRunning}
             >
               <span className="material-symbols-outlined">{running ? 'pause' : 'play_arrow'}</span>
               {running ? 'Pause' : 'Start'}
