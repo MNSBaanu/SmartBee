@@ -64,7 +64,7 @@ export default function ExploreScreen() {
       color: '#FECC0B',
       route: null,
     },
-  ];
+  ] as const;
 
   return (
     <ThemedView style={styles.container}>
