@@ -135,3 +135,17 @@ test('icon-only buttons have accessible names', async ({ page }) => {
     expect(unnamed, `unnamed controls on ${path}`).toEqual([])
   }
 })
+
+test('row buttons name the item they act on', async ({ page }) => {
+  await page.goto('/tasks')
+  for (const title of ['Write report', 'Read chapter']) {
+    await page.getByRole('button', { name: /Add Task/i }).click()
+    await page.getByPlaceholder('e.g., Complete AI Mini Project').fill(title)
+    await page.locator('#dueDate').fill('2030-01-15')
+    await page.locator('form button[type="submit"]').click()
+  }
+  for (const title of ['Write report', 'Read chapter']) {
+    await expect(page.getByRole('button', { name: `Edit task: ${title}` })).toHaveCount(1)
+    await expect(page.getByRole('button', { name: `Delete task: ${title}` })).toHaveCount(1)
+  }
+})

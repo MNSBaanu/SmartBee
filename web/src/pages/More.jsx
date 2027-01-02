@@ -257,7 +257,7 @@ function More() {
                       type="button"
                       className="icon-btn icon-btn-danger"
                       onClick={() => handleDelete(record.id)}
-                      aria-label="Delete record"
+                      aria-label={`Delete record: ${moduleCode(record.moduleId)}, ${record.date}`}
                     >
                       <span className="material-symbols-outlined">delete</span>
                     </button>

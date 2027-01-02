@@ -317,7 +317,7 @@ function Tasks() {
                 type="button"
                 className="icon-btn"
                 onClick={() => handleEdit(task)}
-                aria-label="Edit task"
+                aria-label={`Edit task: ${task.title}`}
               >
                 <span className="material-symbols-outlined">edit</span>
               </button>
@@ -325,7 +325,7 @@ function Tasks() {
                 type="button"
                 className="icon-btn icon-btn-danger"
                 onClick={() => handleDelete(task.id)}
-                aria-label="Delete task"
+                aria-label={`Delete task: ${task.title}`}
               >
                 <span className="material-symbols-outlined">delete</span>
               </button>

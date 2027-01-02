@@ -177,7 +177,7 @@ function Modules() {
                   type="button"
                   className="icon-btn"
                   onClick={() => handleEdit(module)}
-                  aria-label="Edit module"
+                  aria-label={`Edit module: ${module.code}`}
                 >
                   <span className="material-symbols-outlined">edit</span>
                 </button>
@@ -185,7 +185,7 @@ function Modules() {
                   type="button"
                   className="icon-btn icon-btn-danger"
                   onClick={() => handleDelete(module.id)}
-                  aria-label="Delete module"
+                  aria-label={`Delete module: ${module.code}`}
                 >
                   <span className="material-symbols-outlined">delete</span>
                 </button>
