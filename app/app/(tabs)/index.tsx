@@ -108,8 +108,7 @@ export default function HomeScreen() {
           <ThemedText style={styles.sectionLabel}>VIRTUAL FRIEND</ThemedText>
           <ThemedText type="subtitle">Bee says:</ThemedText>
           <ThemedText style={styles.quote}>
-            "You are closest to your goal when you do the next small task. Want me to break your
-            assignment into 3 quick steps?"
+            &quot;You are closest to your goal when you do the next small task. Want me to break your assignment into 3 quick steps?&quot;
           </ThemedText>
           <View style={styles.chatForm}>
             <TextInput

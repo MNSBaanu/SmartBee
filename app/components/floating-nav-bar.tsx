@@ -91,7 +91,6 @@ const styles = StyleSheet.create({
     elevation: 20,
     borderWidth: 1.5,
     borderColor: 'rgba(255, 255, 255, 0.2)',
-    backdropFilter: 'blur(20px)',
   },
   navItem: {
     flexDirection: 'column',
