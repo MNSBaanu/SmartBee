@@ -90,7 +90,7 @@ function Schedule() {
             type="button"
             className="icon-btn icon-btn-sm"
             onClick={() => handleEdit(entry)}
-            aria-label="Edit class"
+            aria-label={`Edit class: ${entry.title}, ${entry.day} ${entry.start}`}
           >
             <span className="material-symbols-outlined">edit</span>
           </button>
@@ -98,7 +98,7 @@ function Schedule() {
             type="button"
             className="icon-btn icon-btn-sm icon-btn-danger"
             onClick={() => handleDelete(entry.id)}
-            aria-label="Remove class"
+            aria-label={`Remove class: ${entry.title}, ${entry.day} ${entry.start}`}
           >
             <span className="material-symbols-outlined">delete</span>
           </button>
